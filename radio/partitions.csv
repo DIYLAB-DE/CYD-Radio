@@ -1,0 +1,13 @@
+# Boards with 4 MB flash:
+#   nvs      =   92 KB for stored values (Wi-Fi, Bluetooth pairing, settings), same place and size as in the test firmware
+#   ota_0    = 1920 KB for the program
+#   ota_1    = 1920 KB for the next program during an update
+#   stations =   64 KB for the station list, two banks of 32 KB each
+#   otadata  =    8 KB, says which of the two programs starts
+# 56 KB at the end are free.
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x17000
+ota_0,    app,  ota_0,   0x20000,  0x1E0000
+ota_1,    app,  ota_1,   0x200000, 0x1E0000
+stations, data, 0x80,    0x3E0000, 0x10000
+otadata,  data, ota,     0x3F0000, 0x2000

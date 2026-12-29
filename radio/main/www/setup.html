@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CYD-Radio</title>
+<meta name="theme-color" content="#0B0E11">
+<style>
+:root { --card: #12171C; --key: #1B2229; --line: #29323A; --text: #F4F7F9; --cyan: #6FD0DE; --bar: #F2C230; --dark: #1A1500; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { max-width: 508px; margin: 0 auto; padding: 0 14px 30px; background: #0B0E11; color: var(--text); font: 16px/1.4 Inter, system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; height: 72px; padding: 0 2px; font-weight: 700; font-size: 20px; }
+header b { color: var(--bar); }
+button, input { width: 100%; min-height: 50px; padding: 6px 16px; border: 0; border-radius: 10px; background: var(--key); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+#language { width: auto; min-height: 44px; font-size: 16px; }
+main { border-radius: 16px; overflow: hidden; background: var(--card); }
+h1 { margin: 0; padding: 16px 26px; background: var(--bar); color: var(--dark); font-size: 25px; line-height: 1.15; }
+main > div { padding: 24px 26px 26px; }
+#networks button { margin-bottom: 8px; text-align: left; font-weight: 400; overflow-wrap: anywhere; }
+label { display: block; margin: 16px 0 6px; font-weight: 500; }
+input { border: 1px solid var(--line); background: #0B0E11; font-weight: 400; cursor: auto; }
+#show-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 16px 0 20px; }
+#show-row label { margin: 0; }
+#show { flex: none; width: 52px; min-height: 30px; margin: 0; padding: 0; border: 0; border-radius: 15px; background: radial-gradient(circle at 15px, var(--text) 10.5px, #0000 11px) var(--line); appearance: none; cursor: pointer; }
+#show:checked { background: radial-gradient(circle at 37px, var(--dark) 10.5px, #0000 11px) var(--bar); }
+#save { background: var(--bar); color: var(--dark); }
+#state { min-height: 44px; margin: 16px 0 0; }
+</style>
+</head>
+<body>
+<header><span><b>CYD</b>-Radio</span><button id="language"></button></header>
+<main>
+<h1 data-text="title"></h1>
+<div>
+<div id="networks"></div>
+<button id="search" data-text="search"></button>
+<form id="form">
+<label for="name" data-text="name"></label>
+<input id="name" maxlength="32" autocapitalize="none" autocomplete="off" spellcheck="false" required>
+<label for="password" data-text="password"></label>
+<input id="password" type="password" maxlength="63" autocapitalize="none" autocomplete="off" spellcheck="false">
+<div id="show-row"><label for="show" data-text="show"></label><input id="show" type="checkbox"></div>
+<button id="save" data-text="save"></button>
+</form>
+<p id="state" role="status"></p>
+</div>
+</main>
+<script>
+const TEXTS = {
+  de: {
+    title: 'WLAN einrichten', search: 'WLANs suchen', searching: 'Sucht, das dauert einige Sekunden...', none: 'Kein WLAN gefunden. Du kannst den Namen auch eintippen.',
+    name: 'Name des WLANs', password: 'Passwort', show: 'Passwort anzeigen', save: 'Verbinden', other: 'English', open: 'offen',
+    invalid: 'Bitte Name und Passwort prüfen. Ein Passwort hat mindestens 8 Zeichen.', running: 'Das Radio verbindet sich. Das Ergebnis steht auch auf seinem Display.',
+    ok: 'Verbunden. Das Radio ist bereit, diese Seite wird nicht mehr gebraucht.', failed: 'Das hat nicht geklappt. Bitte Name und Passwort prüfen und noch einmal versuchen.',
+    lost: 'Die Verbindung zum Radio ist unterbrochen. Bitte auf das Display des Radios schauen.'
+  },
+  en: {
+    title: 'Set up Wi-Fi', search: 'Search for networks', searching: 'Searching, this takes a few seconds...', none: 'No network found. You can also type in the name.',
+    name: 'Name of the Wi-Fi network', password: 'Password', show: 'Show password', save: 'Connect', other: 'Deutsch', open: 'open',
+    invalid: 'Please check the name and the password. A password has at least 8 characters.', running: 'The radio is connecting. The result also appears on its display.',
+    ok: 'Connected. The radio is ready, this page is no longer needed.', failed: 'That did not work. Please check the name and the password and try again.',
+    lost: 'The connection to the radio is interrupted. Please look at the display of the radio.'
+  }
+};
+const POLL_MS = 1500;
+const byId = id => document.getElementById(id);
+let language = 'en', stateKey = '', waiting = false;
+
+// Requests one after the other, the radio handles only one at a time. Resolves with { ok, data }.
+let queue = Promise.resolve();
+function ask(path, body) {
+  const answer = queue.then(async () => {
+    const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'X-CYD-Radio': '1' }, body });
+    return { ok: r.ok, data: await r.json() };
+  });
+  queue = answer.catch(() => {});
+  return answer;
+}
+
+function show(key) {
+  stateKey = key;
+  byId('state').textContent = key ? TEXTS[language][key] : '';
+}
+
+function setLanguage(value) {
+  language = value;
+  document.documentElement.lang = value;
+  document.querySelectorAll('[data-text]').forEach(e => { e.textContent = TEXTS[value][e.dataset.text]; });
+  byId('language').textContent = TEXTS[value].other;
+  show(stateKey);
+}
+
+async function search() {
+  const list = byId('networks');
+  list.replaceChildren();
+  show('searching');
+  byId('search').disabled = true;
+  try {
+    const found = (await ask('/api/networks')).data;
+    for (const network of found) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = network.secure ? network.name : network.name + ' (' + TEXTS[language].open + ')';
+      button.onclick = () => { byId('name').value = network.name; byId('password').focus(); };
+      list.append(button);
+    }
+    show(found.length ? '' : 'none');
+  } catch {
+    show('lost');
+  }
+  byId('search').disabled = false;
+}
+
+async function poll() {
+  if (document.hidden) {
+    setTimeout(poll, POLL_MS);
+    return;
+  }
+  try {
+    const status = (await ask('/api/state')).data;
+    if (status.language !== language) setLanguage(status.language);
+    if (waiting && status.join !== 'none') {
+      show(status.join);
+      waiting = status.join === 'running';
+    }
+  } catch {
+    if (waiting) show('lost');
+  }
+  setTimeout(poll, POLL_MS);
+}
+
+byId('language').onclick = () => {
+  const other = language === 'de' ? 'en' : 'de';
+  ask('/api/do', 'language ' + (other === 'de' ? 0 : 1)).catch(() => {});
+  setLanguage(other);
+};
+byId('search').onclick = search;
+byId('show').onchange = e => { byId('password').type = e.target.checked ? 'text' : 'password'; };
+byId('form').onsubmit = async e => {
+  e.preventDefault();
+  show('running');
+  try {
+    const answer = await ask('/api/wifi', byId('name').value + '\n' + byId('password').value);
+    waiting = answer.ok;
+    if (!answer.ok) show('invalid');
+  } catch {
+    waiting = true;
+  }
+};
+setLanguage('en');
+ask('/api/state').then(s => setLanguage(s.data.language)).catch(() => {}).finally(() => { search(); poll(); });
+</script>
+</body>
+</html>
