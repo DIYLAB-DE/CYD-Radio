@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "chip": "ESP32",
+  "flashSize": 4194304,
+  "version": "v26.12.29",
+  "source": "https://github.com/DIYLAB-DE/CYD-Radio/tree/v26.12.29",
+  "files": [
+    {
+      "name": "bootloader.bin",
+      "path": "v26.12.29/bootloader.bin",
+      "address": 4096,
+      "size": 26080,
+      "sha256": "782cc4e4dca64660f50374f9cf893849a31927d92176ee2ec3e0f69f9794afe4",
+      "md5": "4f89eab8c480df7b5a44ebd23b3221ad"
+    },
+    {
+      "name": "partitions.bin",
+      "path": "v26.12.29/partitions.bin",
+      "address": 32768,
+      "size": 3072,
+      "sha256": "cfc54bfe90deffcdf555d5f5755d066f762a417d2822d4701e7cde0ed85e331d",
+      "md5": "18237d5e585d6cbccb626f6a97ba3270"
+    },
+    {
+      "name": "cyd-radio.bin",
+      "path": "v26.12.29/cyd-radio.bin",
+      "address": 131072,
+      "size": 1829616,
+      "sha256": "5af7427815c0adc9a355ed3009a3bf85f7913ffdb2824c9eafc0df65b6925aa4",
+      "md5": "ca664e78f7ccf22c4194f8f3261e6ee1"
+    },
+    {
+      "name": "otadata.bin",
+      "path": "v26.12.29/otadata.bin",
+      "address": 4128768,
+      "size": 8192,
+      "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "md5": "84d04c9d6cc8ef35bf825d51a5277699"
+    }
+  ],
+  "erase": [
+    {
+      "name": "nvs",
+      "address": 36864,
+      "size": 94208,
+      "md5": "7b216583a9f776e925ea2748600db66d"
+    },
+    {
+      "name": "stations",
+      "address": 4063232,
+      "size": 65536,
+      "md5": "ecb99e6ffea7be1e5419350f725da86b"
+    }
+  ]
+}

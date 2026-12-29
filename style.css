@@ -1,0 +1,75 @@
+/* Copyright (C) 2026 DIYLAB-DE. This file is part of CYD-Radio, licensed under the GNU General Public License version 3, see LICENSE. */
+
+:root { --back: #0b0e11; --card: #12171c; --key: #1b2229; --line: #29323a; --text: #f4f7f9; --cyan: #6fd0de; --grey: #8a98a3; --bar: #f2c230; --dark: #1a1500; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--back); color: var(--text); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+h1 { min-width: 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+h2 { margin-bottom: 12px; font-size: 20px; line-height: 1.3; font-weight: 600; }
+h3 { margin-bottom: 4px; font-size: 16px; line-height: 1.4; font-weight: 600; }
+p { margin-bottom: 12px; }
+ol, ul { margin-bottom: 16px; padding-left: 22px; }
+li { margin-bottom: 8px; }
+li::marker { color: var(--cyan); font-weight: 600; }
+b { font-weight: 600; }
+a { color: var(--cyan); text-underline-offset: 3px; }
+
+.card { margin-bottom: 16px; padding: 22px 24px 24px; border-radius: 16px; background: var(--card); }
+.card > :last-child, #action > div > :last-child { margin-bottom: 0; }
+.marked { box-shadow: inset 0 0 0 2px var(--bar); }
+#top { padding: 0 0 24px; overflow: hidden; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 72px; padding: 10px 16px 10px 24px; background: var(--bar); color: var(--dark); }
+.head { margin: 22px 24px 6px; font-size: 24px; line-height: 1.25; font-weight: 700; }
+.intro { margin: 0 24px; color: var(--cyan); font-size: 18px; line-height: 1.4; }
+#firmware { font-size: 20px; font-weight: 600; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.box { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border-radius: 10px; background: var(--key); }
+.box > * { margin: 0; }
+.box h3 { color: var(--cyan); }
+.box.warn { box-shadow: inset 0 0 0 2px var(--bar); color: var(--text); }
+.box.warn h3 { color: var(--bar); }
+#planBox { margin-bottom: 14px; }
+#confirmBox { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#confirm { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--bar); }
+
+.note { color: var(--grey); font-size: 15px; }
+.warn { color: var(--bar); }
+.ok { color: var(--cyan); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+button, select { min-height: 48px; padding: 8px 24px; border: 0; border-radius: 10px; background: var(--key); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+select { min-height: 44px; padding: 6px 10px; background: var(--dark); color: var(--bar); }
+button.main { background: var(--bar); color: var(--dark); }
+button:disabled { opacity: .45; cursor: default; }
+@media (hover: hover) { button:hover:enabled { filter: brightness(1.2); } }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+header :focus-visible { outline-color: var(--dark); }
+progress { display: block; width: 100%; height: 16px; margin-bottom: 14px; border: 0; border-radius: 4px; background: var(--line); accent-color: var(--cyan); overflow: hidden; }
+progress[value] { appearance: none; }
+progress[value]::-webkit-progress-bar { background: var(--line); }
+progress[value]::-webkit-progress-value { background: var(--cyan); }
+progress[value]::-moz-progress-bar { background: var(--cyan); }
+
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 20px; margin-bottom: 16px; }
+dt { color: var(--grey); }
+dd { min-width: 0; }
+summary { min-height: 44px; margin-bottom: -10px; padding: 10px 0; cursor: pointer; }
+[open] > summary { margin-bottom: 0; }
+#log { max-height: 260px; margin: 0; padding: 12px; overflow: auto; border-radius: 10px; background: var(--back); font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+footer { padding: 4px 8px; color: var(--grey); font-size: 14px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-bottom: 8px; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 480px) {
+  main { padding: 12px 10px; }
+  .card { padding: 18px 16px 20px; border-radius: 14px; }
+  #top { padding: 0 0 20px; }
+  header { min-height: 60px; padding: 8px 8px 8px 16px; }
+  h1 { font-size: 24px; }
+  .head { margin: 18px 16px 6px; font-size: 21px; }
+  .intro { margin: 0 16px; font-size: 16px; }
+  .row button { flex: 1 1 100%; }
+}
